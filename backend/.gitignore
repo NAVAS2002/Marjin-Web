@@ -1,0 +1,5 @@
+node_modules/
+db/marjin.sqlite
+db/marjin.db
+.env
+*.log

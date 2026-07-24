@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Marjin | Mi Panel</title>
+  <meta name="description" content="Panel de trabajadora de Marjin - Ve tus tareas, progreso, documentos y mensajes." />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#29B6F6" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/dashboard.css" />
+  <link rel="stylesheet" href="css/mensajeria.css" />
+  <link rel="stylesheet" href="css/darkmode.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<div class="app-shell">
+
+  <!-- ===== TOPBAR ===== -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="sidebar-brand">
+        <div class="brand-mark">M</div>
+        <div>
+          <div class="brand-name">Marjin</div>
+          <div class="brand-sub">Sistema de Gestión</div>
+        </div>
+      </div>
+      <button class="icon-btn" id="menuToggle" onclick="toggleSidebar()" aria-label="Menú" style="margin-left:12px;display:none;">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0;"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+    </div>
+
+    <div class="topbar-center">
+      <div class="search-bar">
+        <input type="text" placeholder="Buscar mis tareas..." oninput="filterMyTasks(this.value)" />
+      </div>
+      <!-- Live Clock -->
+      <div id="liveClock" style="font-size:13px;font-weight:600;color:var(--gray-500);white-space:nowrap;padding:0 8px;display:none;"></div>
+    </div>
+
+    <div class="topbar-right">
+      <!-- Global Search -->
+      <button class="icon-btn" onclick="openGlobalSearch()" data-tooltip="Buscar (Ctrl+K)">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0;"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      </button>
+      <!-- Dark mode -->
+      <button class="icon-btn" id="darkToggle" onclick="toggleDarkMode()" data-tooltip="Modo oscuro">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0;"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+      <!-- Keyboard shortcuts -->
+      <button class="icon-btn" onclick="openShortcutsModal()" data-tooltip="Atajos (?)" style="font-size:15px;font-weight:800;">?</button>
+      <!-- Mensajes badge -->
+      <div class="dropdown-wrapper">
+        <button class="icon-btn" onclick="showWorkerSection('w-mensajeria')" data-tooltip="Mensajes" style="position:relative;">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0;"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <span class="notification-dot" id="msgDotW" style="display:none;"></span>
+        </button>
+      </div>
+
+      <!-- Notifications -->
+      <div class="dropdown-wrapper">
+        <button class="icon-btn" onclick="toggleDropdown('notifMenuW')" data-tooltip="Notificaciones">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0;"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span class="notification-dot" id="notifDotW"></span>
+        </button>
+        <div class="dropdown-menu" id="notifMenuW" style="min-width:280px;">
+          <div style="padding:12px 14px 8px;border-bottom:1px solid var(--gray-100);">
+            <span style="font-size:13px;font-weight:700;">Mis notificaciones</span>
+          </div>
+          <div id="workerNotifList"></div>
+        </div>
+      </div>
+
+      <!-- User menu -->
+      <div class="dropdown-wrapper">
+        <button class="user-menu-btn" onclick="toggleDropdown('userMenuW')">
+          <div class="avatar avatar-sm" id="workerAvatar" style="color:white;font-weight:700;"></div>
+          <div class="user-info hide-mobile">
+            <span class="user-name-top" id="workerName">-</span>
+            <span class="user-role-top">Trabajadora</span>
+          </div>
+          <span style="color:var(--gray-400);font-size:12px;">
+            <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0;"><polyline points="6 9 12 15 18 9"/></svg>
+          </span>
+        </button>
+        <div class="dropdown-menu" id="userMenuW">
+          <div style="padding:12px 14px;border-bottom:1px solid var(--gray-100);">
+            <div style="font-size:13px;font-weight:700;" id="menuWName">-</div>
+            <div style="font-size:11px;color:var(--gray-400);" id="menuWEmail">-</div>
+          </div>
+          <div class="dropdown-divider"></div>
+          <button class="dropdown-item danger" onclick="logout()">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0;"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg> Cerrar sesión
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===== SIDEBAR ===== -->
+  <nav class="sidebar" id="sidebar">
+    <span class="nav-section-label">Mi Trabajo</span>
+    <button class="nav-item active" id="nav-w-dashboard" onclick="showWorkerSection('w-dashboard')">
+      <span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0;"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg></span> Inicio
+    </button>
+    <button class="nav-item" id="nav-w-tareas" onclick="showWorkerSection('w-tareas')">
+      <span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0;"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span> Mis Tareas
+      <span class="nav-badge" id="myPendingBadge" style="display:none;">0</span>
+    </button>
+    <button class="nav-item" id="nav-w-calendario" onclick="showWorkerSection('w-calendario')">
+      <span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0;"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span> Mi Calendario
+    </button>
+
+    <span class="nav-section-label">Mi Perfil</span>
+    <button class="nav-item" id="nav-w-progreso" onclick="showWorkerSection('w-progreso')">
+      <span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0;"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></span> Mi Progreso
+    </button>
+    <button class="nav-item" id="nav-w-documentos" onclick="showWorkerSection('w-documentos')">
+      <span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></span> Documentos
+    </button>
+    <button class="nav-item" id="nav-w-mensajeria" onclick="showWorkerSection('w-mensajeria')">
+      <span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0;"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span> Mensajería
+      <span class="nav-badge" id="msgWBadge" style="display:none;">0</span>
+    </button>
+    <button class="nav-item" id="nav-w-sri" onclick="showWorkerSection('w-sri')">
+      <span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0;"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span> Calendario SRI
+    </button>
+    <button class="nav-item" id="nav-w-analytics" onclick="showWorkerSection('w-analytics')">
+      <span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0;"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></span> Mis Estadísticas
+    </button>
+
+    <div class="sidebar-footer">
+      <button class="nav-item" onclick="logout()">
+        <span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0;"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></span> Cerrar sesión
+      </button>
+    </div>
+  </nav>
+
+  <!-- ===== MAIN ===== -->
+  <main class="main-content">
+
+    <!-- SECTION: INICIO -->
+    <section id="section-w-dashboard">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title" id="workerGreeting"> Bienvenida</h1>
+          <p class="page-subtitle" id="workerDate">-</p>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-secondary" onclick="showWorkerSection('w-mensajeria')"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0;"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg> Mensajes</button>
+        </div>
+      </div>
+      <div class="stats-grid" id="workerStats"></div>
+      <div class="content-grid">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 style="font-size:15px;">Mis Tareas Pendientes</h3>
+              <p style="font-size:12px;color:var(--gray-400);">Tareas que requieren tu atención hoy</p>
+            </div>
+            <button class="btn btn-secondary btn-sm" onclick="showWorkerSection('w-tareas')">Ver todas -></button>
+          </div>
+          <div class="card-body" style="padding:16px;">
+            <div class="task-list" id="myTasksList"></div>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:16px;">
+          <div class="card">
+            <div class="card-header"><h3 style="font-size:15px;"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0;"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg> Mi Rendimiento</h3></div>
+            <div class="card-body" id="myPerformance" style="padding:16px;"></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h3 style="font-size:15px;"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0;"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Próximos Vencimientos</h3></div>
+            <div class="card-body" style="padding:16px;display:flex;flex-direction:column;gap:8px;" id="upcomingDeadlines"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION: MIS TAREAS -->
+    <section id="section-w-tareas" style="display:none;">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0;"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg> Mis Tareas</h1>
+          <p class="page-subtitle">Todas las tareas asignadas a mí.</p>
+        </div>
+        <div class="page-actions">
+          <select class="form-control" id="myFilterStatus" onchange="renderMyTaskTable()" style="width:auto;">
+            <option value="">Todos los estados</option>
+            <option value="pendiente">Pendientes</option>
+            <option value="en_progreso">En progreso</option>
+            <option value="completada">Completadas</option>
+            <option value="vencida">Vencidas</option>
+          </select>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-body" style="padding:0;">
+          <div style="overflow-x:auto;">
+            <table style="width:100%;border-collapse:collapse;">
+              <thead>
+                <tr style="background:var(--gray-50);border-bottom:2px solid var(--gray-200);">
+                  <th style="padding:12px 16px;text-align:left;font-size:12px;font-weight:700;color:var(--gray-500);text-transform:uppercase;">Tarea</th>
+                  <th style="padding:12px 16px;text-align:left;font-size:12px;font-weight:700;color:var(--gray-500);text-transform:uppercase;" class="hide-mobile">Categoría</th>
+                  <th style="padding:12px 16px;text-align:left;font-size:12px;font-weight:700;color:var(--gray-500);text-transform:uppercase;">Estado</th>
+                  <th style="padding:12px 16px;text-align:left;font-size:12px;font-weight:700;color:var(--gray-500);text-transform:uppercase;" class="hide-mobile">Vencimiento</th>
+                  <th style="padding:12px 16px;text-align:left;font-size:12px;font-weight:700;color:var(--gray-500);text-transform:uppercase;" class="hide-mobile">Progreso</th>
+                  <th style="padding:12px 16px;text-align:center;font-size:12px;font-weight:700;color:var(--gray-500);text-transform:uppercase;">Acción</th>
+                </tr>
+              </thead>
+              <tbody id="myTaskTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION: MI CALENDARIO -->
+    <section id="section-w-calendario" style="display:none;">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0;"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg> Mi Calendario</h1>
+          <p class="page-subtitle">Vista mensual de mis tareas por fecha de vencimiento.</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-body" id="workerCalVisual" style="padding:20px;"></div>
+      </div>
+    </section>
+
+    <!-- SECTION: MI PROGRESO -->
+    <section id="section-w-progreso" style="display:none;">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0;"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg> Mi Progreso</h1>
+          <p class="page-subtitle">Estadísticas de mi desempeño y calidad de trabajo.</p>
+        </div>
+      </div>
+      <div id="myProgressContent" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;"></div>
+    </section>
+
+    <!-- SECTION: DOCUMENTOS -->
+    <section id="section-w-documentos" style="display:none;">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg> Mis Documentos</h1>
+          <p class="page-subtitle">Documentos compartidos contigo por la administradora.</p>
+        </div>
+        <div class="page-actions">
+          <select class="form-control" id="wDocFilterTask" onchange="renderWorkerDocs()" style="width:auto;">
+            <option value="">Todas las tareas</option>
+          </select>
+        </div>
+      </div>
+      <div id="workerDocsGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;"></div>
+    </section>
+
+    <!-- SECTION: MENSAJERÍA -->
+    <section id="section-w-mensajeria" style="display:none;">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0;"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg> Mensajería</h1>
+          <p class="page-subtitle">Comunicación directa con la administradora.</p>
+        </div>
+      </div>
+      <div id="mensajeriaSection"></div>
+    </section>
+
+    <!-- SECTION: CALENDARIO SRI -->
+    <section id="section-w-sri" style="display:none;">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0;"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg> Calendario SRI - Ecuador</h1>
+          <p class="page-subtitle">Fechas reales de vencimiento tributario 2025-2026.</p>
+        </div>
+        <div class="page-actions">
+          <select class="form-control" id="sriTypeFilter" onchange="renderCalendarioSRI()" style="width:auto;">
+            <option value="">Todos los tipos</option>
+            <option value="iva">IVA</option>
+            <option value="ret">Retenciones</option>
+            <option value="renta">Renta</option>
+            <option value="ats">ATS</option>
+            <option value="otro">Otros</option>
+          </select>
+          <div class="search-bar" style="max-width:200px;">
+            <input type="text" id="sriSearch" placeholder="Buscar..." oninput="renderCalendarioSRI()" />
+          </div>
+        </div>
+      </div>
+      <div id="sriCalendarContent"></div>
+    </section>
+
+    <!-- SECTION: ANALYTICS -->
+    <section id="section-w-analytics" style="display:none;">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0;"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg> Mis Estadísticas</h1>
+          <p class="page-subtitle">Tu rendimiento y evolución en Marjin.</p>
+        </div>
+      </div>
+      <!-- KPIs -->
+      <div class="stats-grid" id="wAnalyticsKPI" style="margin-bottom:20px;"></div>
+      <!-- Charts row 1 -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;">
+        <div class="card">
+          <div class="card-header"><h3 style="font-size:14px;"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0;"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg> Estado de Tareas</h3></div>
+          <div class="card-body" style="height:240px;display:flex;align-items:center;justify-content:center;">
+            <canvas id="wChartDonut" style="max-height:220px;"></canvas>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h3 style="font-size:14px;"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0;"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg> Ganancias por Mes</h3></div>
+          <div class="card-body" style="height:240px;">
+            <canvas id="wChartEarnings" style="max-height:220px;max-width:100%;"></canvas>
+          </div>
+        </div>
+      </div>
+      <!-- Charts row 2 -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+        <div class="card">
+          <div class="card-header"><h3 style="font-size:14px;"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0;"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg> Tareas por Mes</h3></div>
+          <div class="card-body" style="height:220px;">
+            <canvas id="wChartMonthly" style="max-height:200px;max-width:100%;"></canvas>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h3 style="font-size:14px;"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0;"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg> Radar de Rendimiento</h3></div>
+          <div class="card-body" style="height:220px;display:flex;align-items:center;justify-content:center;">
+            <canvas id="wChartPerformance" style="max-height:200px;"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- MODAL: TASK DETAIL (Worker) -->
+<div class="modal-overlay" id="modalWorkerTask" style="display:none;">
+  <div class="modal" style="max-width:600px;">
+    <div class="modal-header">
+      <h3 style="font-size:16px;" id="wTaskTitle">Detalle de Tarea</h3>
+      <button class="modal-close" onclick="closeModal('modalWorkerTask')">✕</button>
+    </div>
+    <div class="modal-body" id="wTaskBody"></div>
+    <div class="modal-footer" id="wTaskFooter"></div>
+  </div>
+</div>
+
+<script src="js/api-bridge.js"></script>
+<script src="js/app.js"></script>
+<script src="js/worker.js"></script>
+<script src="js/mensajeria.js"></script>
+<script src="js/calendario.js"></script>
+<script src="js/comentarios.js"></script>
+<script src="js/recibo.js"></script>
+<script src="js/worker-charts.js"></script>
+<script src="js/calendario-sri.js"></script>
+<script>
+// ---- Worker-specific extensions ----
+document.addEventListener('DOMContentLoaded', async () => {
+  // Load data from backend before rendering
+  try {
+    const snap = await refreshFromBackend();
+    if (snap) console.log('[Worker] Backend data loaded:', snap.tasks.length, 'tasks');
+  } catch(e) { console.warn('[Worker] Using offline mode'); }
+
+  // Extend showWorkerSection for new sections
+  const _origShow = window.showWorkerSection;
+  window.showWorkerSection = function(section) {
+    _origShow(section);
+    if (section === 'w-calendario') {
+      const data  = getData();
+      const wId   = window._workerId;
+      const tasks = data.tasks.filter(t => t.assignedTo === wId);
+      renderCalendarioVisual(tasks, 'workerCalVisual');
+    }
+    if (section === 'w-mensajeria') {
+      renderMensajeria('worker');
+      const wId = window._workerId || 'u2';
+      updateMsgBadge(wId);
+    }
+    if (section === 'w-documentos') {
+      renderWorkerDocs();
+    }
+    if (section === 'w-sri') {
+      renderWorkerCalendar();
+    }
+    if (section === 'w-analytics') {
+      renderWorkerAnalytics();
+    }
+  };
+});
+
+// ---- Worker Docs ----
+function renderWorkerDocs() {
+  const data  = getData();
+  const wId   = window._workerId || 'u2';
+  const docs  = (data.documents||[]).filter(d => d.sharedWith === wId || d.sharedWith === 'all');
+  const filterTask = document.getElementById('wDocFilterTask')?.value;
+
+  // Populate filter
+  const fEl = document.getElementById('wDocFilterTask');
+  if (fEl && fEl.options.length <= 1) {
+    data.tasks.filter(t => t.assignedTo === wId).forEach(t => {
+      fEl.innerHTML += `<option value="${t.id}">${t.title.slice(0,35)}</option>`;
+    });
+  }
+
+  const filtered = filterTask ? docs.filter(d => d.taskId === filterTask) : docs;
+  const grid = document.getElementById('workerDocsGrid');
+  if (!grid) return;
+
+  const extColors = {
+    PDF:['#FF7043','#BF360C'], DOCX:['#1565C0','#0D47A1'],
+    XLSX:['#2E7D32','#1B5E20'], JPG:['#7B1FA2','#4A148C'],
+    PNG:['#7B1FA2','#4A148C'], ZIP:['#F57F17','#E65100']
+  };
+  const extIcons = { 
+    PDF: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>', 
+    DOCX: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>', 
+    XLSX: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>', 
+    JPG: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>', 
+    PNG: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>', 
+    ZIP: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>' 
+  };
+
+  if (!filtered.length) {
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;"><div class="empty-icon"><svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="15" x2="15" y2="15"/></svg></div><p>No tienes documentos compartidos aún.</p></div>`;
+    return;
+  }
+
+  grid.innerHTML = filtered.map(doc => {
+    const task   = doc.taskId ? data.tasks.find(t => t.id === doc.taskId) : null;
+    const colors = extColors[doc.ext] || ['#607D8B','#455A64'];
+    const icon   = extIcons[doc.ext]  || '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>';
+    return `
+      <div class="doc-card">
+        <div class="doc-card-header" style="background:linear-gradient(135deg,${colors[0]},${colors[1]});">
+          <div class="doc-icon">${icon}</div>
+          <div class="doc-ext-badge">${doc.ext}</div>
+        </div>
+        <div class="doc-card-body">
+          <div class="doc-name" title="${doc.name}">${doc.name}</div>
+          <div class="doc-meta"> ${formatDate(doc.uploadedAt)} · ${doc.size!=='-'?doc.size:''}</div>
+          ${task?`<div style="margin-top:6px;"><span class="badge badge-primary" style="font-size:10px;">${task.title.slice(0,25)}${task.title.length>25?'...':''}</span></div>`:''}
+        </div>
+        <div class="doc-card-footer">
+          <button class="btn btn-primary btn-sm w-full" onclick="showToast('Descargando: ${doc.name}','info')"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Descargar</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+</script>
+<script>
+// ---- Live Clock (Worker) ----
+(function() {
+  const el = document.getElementById('liveClock');
+  if (!el) return;
+  el.style.display = 'block';
+  function tick() {
+    const n = new Date();
+    el.textContent = n.toLocaleTimeString('es-EC',{hour:'2-digit',minute:'2-digit',second:'2-digit'})
+      + ' · ' + n.toLocaleDateString('es-EC',{weekday:'short',day:'numeric',month:'short'});
+  }
+  tick();
+  setInterval(tick, 1000);
+})();
+
+// ---- Shortcut: ? key (Worker) ----
+document.addEventListener('keydown', function(e) {
+  if (e.key === '?' && !e.ctrlKey && !['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)) {
+    openShortcutsModal();
+  }
+  if (e.altKey && !e.ctrlKey) {
+    const map = {'1':'w-dashboard','2':'w-tareas','3':'w-progreso','4':'w-sri','5':'w-analytics'};
+    if (map[e.key]) { e.preventDefault(); if (typeof showWorkerSection==='function') showWorkerSection(map[e.key]); }
+  }
+});
+
+function openShortcutsModal() {
+  if (document.getElementById('shortcutsModal')) return;
+  const modal = document.createElement('div');
+  modal.id = 'shortcutsModal';
+  modal.className = 'modal-overlay';
+  modal.style.cssText = 'display:flex;';
+  modal.innerHTML = `
+    <div class="modal" style="max-width:480px;">
+      <div class="modal-header">
+        <h3 style="font-size:16px;"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0;"><rect x="2" y="4" width="20" height="16" rx="2" ry="2"/><line x1="6" y1="8" x2="6" y2="8"/><line x1="10" y1="8" x2="10" y2="8"/><line x1="14" y1="8" x2="14" y2="8"/><line x1="18" y1="8" x2="18" y2="8"/><line x1="8" y1="12" x2="8" y2="12"/><line x1="12" y1="12" x2="12" y2="12"/><line x1="16" y1="12" x2="16" y2="12"/><line x1="7" y1="16" x2="17" y2="16"/></svg> Atajos de Teclado</h3>
+        <button class="modal-close" onclick="document.getElementById('shortcutsModal').remove();document.body.style.overflow='';">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:var(--gray-400);margin-bottom:10px;">Navegación rápida</div>
+        ${[['Alt+1','Inicio'],['Alt+2','Mis Tareas'],['Alt+3','Mi Progreso'],['Alt+4','Calendario SRI'],['Alt+5','Mis Estadísticas'],['Ctrl+K','Búsqueda global'],['?','Esta pantalla']].map(([k,v])=>`
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--gray-100);">
+          <span style="font-size:13px;color:var(--gray-600);">${v}</span>
+          <kbd style="font-size:11px;background:var(--gray-100);padding:3px 10px;border-radius:5px;font-family:monospace;border-bottom:2px solid var(--gray-300);">${k}</kbd>
+        </div>`).join('')}
+        <div style="margin-top:14px;padding:12px;background:var(--primary-xlight);border-radius:8px;">
+          <div style="font-size:11px;font-weight:700;color:var(--primary-dark);"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0;"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1.45.62 2.72 1.5 3.5.76.76 1.23 1.52 1.41 2.5"/></svg> Pro tip</div>
+          <div style="font-size:12px;color:var(--gray-600);margin-top:2px;">Presiona Enter para confirmar formularios. Usa Tab para navegar entre campos.</div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary btn-sm" onclick="document.getElementById('shortcutsModal').remove();document.body.style.overflow='';">Entendido</button>
+      </div>
+    </div>`;
+  modal.addEventListener('click', e => { if (e.target===modal) { modal.remove(); document.body.style.overflow=''; } });
+  document.body.appendChild(modal);
+  document.body.style.overflow = 'hidden';
+}
+</script><script src="js/pwa.js"></script>
+</body>
+</html>

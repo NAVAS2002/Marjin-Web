@@ -1,0 +1,163 @@
+/* ===================================
+   MARJIN - Dark Mode CSS Variables
+   =================================== */
+
+[data-theme="dark"] {
+  /* Backgrounds */
+  --bg:            #0F172A;
+  --bg-secondary:  #1E293B;
+  --white:         #1E293B;
+  --gray-50:       #1E293B;
+  --gray-100:      #334155;
+  --gray-200:      #475569;
+  --gray-300:      #64748B;
+  --gray-400:      #94A3B8;
+  --gray-500:      #94A3B8;
+  --gray-600:      #CBD5E1;
+  --gray-700:      #E2E8F0;
+  --gray-800:      #F1F5F9;
+  --gray-900:      #F8FAFC;
+
+  /* Borders & Shadows */
+  --shadow-sm:     0 1px 3px rgba(0,0,0,0.4);
+  --shadow-md:     0 4px 16px rgba(0,0,0,0.5);
+  --shadow-lg:     0 8px 32px rgba(0,0,0,0.6);
+  --shadow-xl:     0 16px 48px rgba(0,0,0,0.7);
+
+  /* Surface elevations */
+  --card-bg:       #1E293B;
+  --sidebar-bg:    #0F172A;
+  --topbar-bg:     #0F172A;
+  --modal-overlay-bg: rgba(0,0,0,0.75);
+
+  /* State colors - slightly adjusted for dark */
+  --primary-xlight:  rgba(41,182,246,0.12);
+  --success-light:   rgba(34,197,94,0.12);
+  --warning-light:   rgba(245,158,11,0.12);
+  --danger-light:    rgba(239,68,68,0.12);
+  --info-light:      rgba(99,102,241,0.12);
+}
+
+/* ---- Dark mode overrides ---- */
+[data-theme="dark"] body               { background: var(--bg); color: var(--gray-700); }
+[data-theme="dark"] .topbar            { background: var(--topbar-bg); border-bottom-color: #334155; }
+[data-theme="dark"] .sidebar           { background: var(--sidebar-bg); border-right-color: #334155; }
+[data-theme="dark"] .main-content      { background: #0F172A; }
+[data-theme="dark"] .card              { background: #1E293B; border-color: #334155; }
+[data-theme="dark"] .card-header       { border-bottom-color: #334155; }
+[data-theme="dark"] .card-footer       { border-top-color: #334155; background: #0F172A; }
+[data-theme="dark"] .modal             { background: #1E293B; border-color: #334155; }
+[data-theme="dark"] .modal-header      { border-bottom-color: #334155; }
+[data-theme="dark"] .modal-footer      { border-top-color: #334155; background: #0F172A; }
+[data-theme="dark"] .modal-overlay     { background: rgba(0,0,0,0.75); }
+[data-theme="dark"] .form-control      { background: #0F172A; border-color: #334155; color: #F1F5F9; }
+[data-theme="dark"] .form-control:focus { border-color: var(--primary); background: #1E293B; }
+[data-theme="dark"] .nav-item          { color: #94A3B8; }
+[data-theme="dark"] .nav-item:hover    { background: rgba(41,182,246,0.08); color: #F1F5F9; }
+[data-theme="dark"] .nav-item.active   { background: rgba(41,182,246,0.15); color: var(--primary); }
+[data-theme="dark"] .nav-section-label { color: #475569; }
+[data-theme="dark"] .dropdown-menu     { background: #1E293B; border-color: #334155; box-shadow: 0 8px 24px rgba(0,0,0,0.5); }
+[data-theme="dark"] .dropdown-item     { color: #CBD5E1; }
+[data-theme="dark"] .dropdown-item:hover { background: #334155; }
+[data-theme="dark"] .search-bar input  { background: #1E293B; border-color: #334155; color: #F1F5F9; }
+[data-theme="dark"] .search-bar input::placeholder { color: #475569; }
+[data-theme="dark"] .stat-card         { background: #1E293B; border-color: #334155; }
+[data-theme="dark"] .task-item         { border-color: #334155; }
+[data-theme="dark"] .task-item:hover   { background: #334155; }
+[data-theme="dark"] .worker-card       { border-color: #334155; }
+[data-theme="dark"] .worker-card:hover { background: #334155; }
+[data-theme="dark"] .drop-zone         { background: #1E293B; border-color: #334155; }
+[data-theme="dark"] .drop-zone:hover   { background: rgba(41,182,246,0.08); }
+[data-theme="dark"] .doc-card          { background: #1E293B; border-color: #334155; }
+[data-theme="dark"] .doc-card-footer   { background: #0F172A; border-top-color: #334155; }
+[data-theme="dark"] .chat-sidebar      { background: #0F172A; }
+[data-theme="dark"] .chat-contact      { border-color: #334155; }
+[data-theme="dark"] .chat-contact:hover { background: rgba(41,182,246,0.08); }
+[data-theme="dark"] .chat-contact.active { background: rgba(41,182,246,0.12); }
+[data-theme="dark"] .chat-area         { background: #1E293B; }
+[data-theme="dark"] .chat-area-header  { background: #1E293B; border-bottom-color: #334155; }
+[data-theme="dark"] .chat-messages     { background: linear-gradient(to bottom, #0F172A, #1E293B); }
+[data-theme="dark"] .msg-bubble.received { background: #334155; border-color: #475569; color: #F1F5F9; }
+[data-theme="dark"] .chat-input-bar    { background: #1E293B; border-top-color: #334155; }
+[data-theme="dark"] .chat-input        { background: #0F172A; border-color: #334155; color: #F1F5F9; }
+[data-theme="dark"] .chat-sidebar-header { background: #1E293B; border-bottom-color: #334155; }
+[data-theme="dark"] .cal-grid          { background: #334155; }
+[data-theme="dark"] .cal-cell          { background: #1E293B; }
+[data-theme="dark"] .cal-cell.today    { background: rgba(41,182,246,0.15); }
+[data-theme="dark"] .cal-cell.other-month { background: #0F172A; }
+[data-theme="dark"] .cal-cell.weekend  { background: #172032; }
+[data-theme="dark"] .template-card     { background: #1E293B; border-color: #334155; }
+[data-theme="dark"] table              { background: #1E293B; }
+[data-theme="dark"] thead tr           { background: #0F172A !important; border-bottom-color: #334155 !important; }
+[data-theme="dark"] tbody tr:hover     { background: #334155 !important; }
+[data-theme="dark"] .progress          { background: #334155; }
+[data-theme="dark"] .divider           { background: #334155; }
+[data-theme="dark"] .sidebar-footer    { border-top-color: #334155; }
+[data-theme="dark"] .brand-name        { color: var(--primary); }
+[data-theme="dark"] .brand-sub         { color: #475569; }
+[data-theme="dark"] .user-name-top     { color: #F1F5F9; }
+[data-theme="dark"] .user-role-top     { color: #64748B; }
+[data-theme="dark"] .page-title        { color: #F8FAFC; }
+[data-theme="dark"] .page-subtitle     { color: #64748B; }
+[data-theme="dark"] .msg-date-separator::before,
+[data-theme="dark"] .msg-date-separator::after { background: #334155; }
+[data-theme="dark"] .msg-date-separator span { background: #334155; color: #64748B; }
+[data-theme="dark"] .badge-gray        { background: #334155; color: #94A3B8; }
+
+/* ---- Dark mode transition ---- */
+*, *::before, *::after {
+  transition-property: background-color, border-color, color;
+  transition-duration: 0.2s;
+  transition-timing-function: ease;
+}
+
+/* ---- Toggle Button ---- */
+.dark-toggle {
+  width: 40px; height: 22px;
+  background: #334155;
+  border-radius: 11px;
+  position: relative;
+  cursor: pointer;
+  border: none;
+  transition: background 0.3s;
+  flex-shrink: 0;
+}
+.dark-toggle::after {
+  content: '';
+  position: absolute;
+  width: 16px; height: 16px;
+  background: white;
+  border-radius: 50%;
+  top: 3px; left: 3px;
+  transition: transform 0.3s, background 0.3s;
+}
+[data-theme="dark"] .dark-toggle       { background: var(--primary); }
+[data-theme="dark"] .dark-toggle::after { transform: translateX(18px); background: #0F172A; }
+
+/* ---- Print styles ---- */
+@media print {
+  .sidebar, .topbar, .page-actions, .btn, .nav-item,
+  .toast-container, .modal-overlay, #menuToggle { display: none !important; }
+
+  body { background: white !important; color: black !important; font-size: 12px; }
+  .main-content { padding: 0 !important; margin: 0 !important; }
+  .app-shell { display: block !important; }
+  .card { break-inside: avoid; box-shadow: none !important; border: 1px solid #ccc !important; margin-bottom: 12px; }
+  .stats-grid { grid-template-columns: repeat(3, 1fr) !important; }
+  .stat-card { break-inside: avoid; }
+  canvas { max-width: 100% !important; }
+  a { color: black !important; text-decoration: none; }
+  h1, h2, h3 { color: black !important; }
+
+  /* Print header */
+  .main-content::before {
+    content: "Marjin — Reporte del Sistema";
+    display: block;
+    font-size: 18px;
+    font-weight: bold;
+    margin-bottom: 12px;
+    border-bottom: 2px solid #29B6F6;
+    padding-bottom: 8px;
+    color: #0F172A;
+  }
+}
